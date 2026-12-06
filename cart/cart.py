@@ -1,9 +1,12 @@
 from django.conf import settings
 from products.models import Product
+from .base import BaseCart
+from .models import Cart, CartItem
 from decimal import Decimal
 
 
-class SessionCart():
+class SessionCart(BaseCart):
+    """Корзина, которая живет в сессии пользователя"""
     def __init__(self, request):
         self.session = request.session
         cart = self.session.get(settings.CART_SESSION_ID)
@@ -40,12 +43,6 @@ class SessionCart():
         self.cart = {}
         self.session.modified = True
 
-    def __len__(self):
-        return sum(
-            item['quantity']
-            for item in self.cart.values()
-        )
-
     def __iter__(self):
         product_ids = self.cart.keys()
         products = Product.objects.filter(id__in=product_ids)
@@ -58,8 +55,44 @@ class SessionCart():
             item['total_price'] = item['price'] * item['quantity']
             yield item
 
-    def get_total_price(self):
-        return sum(
-            Decimal(item['price']) * item['quantity']
-            for item in self.cart.values()
+class DBCart(BaseCart):
+    """Корзина для авторизованных пользователей. Адаптер."""
+    def __init__(self, user):
+        self.user = user
+        self._cart, _ = Cart.objects.get_or_create(user=user)
+
+    def add(self, product, quantity=1, override_quantity=False):
+        item, created = CartItem.objects.get_or_create(
+            cart = self._cart,
+            product = product,
+            defaults={'quantity': quantity},
         )
+        if not created:
+            if override_quantity:
+                item.quantity = quantity
+            else:
+                item.quantity += quantity
+            item.save(update_fields=['quantity'])
+    
+    def remove(self, product):
+        item = CartItem.objects.filter(cart=self._cart, product=product)
+        item.delete()
+
+    def clear(self):
+        cart = self._cart.items.all()
+        cart.delete()
+
+    def __iter__(self):
+        for item in self._cart.items.select_related('product'):
+            yield {
+                'product': item.product,
+                'quantity': item.quantity,
+                'price': item.product.price,
+                'total_price': item.total_price,
+            }
+
+
+def get_cart(request):
+    if request.user.is_authenticated:
+        return DBCart(request.user)
+    return SessionCart(request)
