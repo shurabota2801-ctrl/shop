@@ -98,3 +98,15 @@ def get_cart(request):
     return SessionCart(request)
 
 # Реализовать создание бд корзины из сессионной. Добавить обработку во вьюхах регистрации и авторизации
+
+def ensure_db_cart(user):
+    DBCart(user)
+
+def merge_session_cart_to_user(request):
+    session_cart = SessionCart(request)
+    if not session_cart.cart:
+        return
+
+    products = Product.objects.in_bulk(list(session_cart.cart.keys()))
+    db_cart = DBCart(request.user)
+    
