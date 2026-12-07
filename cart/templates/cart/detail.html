@@ -1,0 +1,55 @@
+
+
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<h1>Корзина</h1>
+
+{% if cart %}
+<table>
+    <tr>
+        <th>Товар</th>
+        <th>Кол-во</th>
+        <th>Цена за шт.</th>
+        <th>Сумма</th>
+        <th>Действия</th>
+    </tr>
+    {% for item in cart %}
+    <tr>
+        <td>{{ item.product.name }}</td>
+        <td>
+            <form action="{% url 'cart:change' item.product.id %}" method="post">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0">
+                <input type="hidden" name="override" value="true">
+                <button type="submit">Обновить</button>
+            </form>
+        </td>
+        <td>{{ item.price }}</td>
+        <td>{{ item.total_price }}</td>
+        <td>
+            <form action="{% url 'cart:change' item.product.id %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="0">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p>Итого: {{ cart.get_total_price }}</p>
+
+<form action="{% url 'cart:clear' %}" method="post">
+    {% csrf_token %}
+    <button type="submit">Очистить корзину</button>
+</form>
+
+<p><a href="{% url 'products:products_list' %}">В каталог</a></p>
+
+{% else %}
+<p>Корзина пуста. Добавьте товары в каталоге.</p>
+<p><a href="{% url 'products:products_list' %}">В каталог</a></p>
+{% endif %}
+
+{% endblock %}

@@ -96,3 +96,5 @@ def get_cart(request):
     if request.user.is_authenticated:
         return DBCart(request.user)
     return SessionCart(request)
+
+# Реализовать создание бд корзины из сессионной. Добавить обработку во вьюхах регистрации и авторизации

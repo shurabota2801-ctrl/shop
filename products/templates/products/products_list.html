@@ -13,6 +13,7 @@
     {% else %}
         <a href="{% url 'users:login' %}">Войти</a>   
     {% endif %}
+    <a href="{% url 'cart:detail' %}">Корзина</a>
     <h1>
         {% if category %}
             Категория: {{ category.name }}

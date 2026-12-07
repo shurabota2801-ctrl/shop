@@ -19,6 +19,17 @@
 
     <p><strong>Цена:</strong> {{ product.price }} ₽</p>
     <p><strong>Наличие:</strong> {% if product.available %}есть{% else %}нет{% endif %}</p>
+    {% if product.available %}
+        <form action="{% url 'cart:change' product.id %}" method="post">
+            {% csrf_token %}
+            <label for="quantity">Количество:</label>
+            <input type="number" name="quantity" value="1" min="1" max="99">
+            <button type="submit">Добавить в корзину</button>
+        </form>
+    {% else %}
+        <p>Товара нет в наличии.</p>
+    {% endif %}
+
 
     {% if product.description %}
         <h2>Описание</h2>

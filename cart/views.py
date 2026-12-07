@@ -22,4 +22,9 @@ def cart_change(request, product_id):
 
     override = request.POST.get('override') == 'true'
     cart.add(product, quantity=quantity, override_quantity=override)
+    return redirect(product.get_absolute_url())
+
+@require_POST
+def clear_cart(request):
+    get_cart(request).clear()
     return redirect('cart:detail')
