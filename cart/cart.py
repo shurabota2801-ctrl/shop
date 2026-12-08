@@ -109,4 +109,14 @@ def merge_session_cart_to_user(request):
 
     products = Product.objects.in_bulk(list(session_cart.cart.keys()))
     db_cart = DBCart(request.user)
+    for product_id, item in session_cart.cart.items():
+        product = products.get(int(product_id))
+        if product is None:
+            continue
+        db_cart.add(
+            product,
+            quantity=item['quantity']
+            override_quantity=False
+        )
+    session_cart.clear()
     

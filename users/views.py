@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from .models import CustomerUser
 from django.contrib.auth import login, logout
 from .forms import AuthUserForm, CreateUserForm
+from cart.cart import ensure_db_cart, merge_session_cart_to_user
 
 def login_user(request):
     if request.method == 'POST':
@@ -21,6 +22,7 @@ def register_user(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
+
             return redirect('/')
     else:
         form = CreateUserForm()
