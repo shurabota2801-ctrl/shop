@@ -1,20 +1,12 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>
-        {% if category %}{{ category.name }}{% else %}Каталог товаров{% endif %}
-    </title>
-</head>
-<body>
-    {% if user.is_authenticated %}
-        <a>Привет! {{ user.username }}</a>
-        <a href="{% url 'users:logout' %}">Выйти</a>
-    {% else %}
-        <a href="{% url 'users:login' %}">Войти</a>   
-    {% endif %}
-    <a href="{% url 'cart:detail' %}">Корзина</a>
-    <h1>
+{% extends "base.html" %}
+
+{% block title %}
+    {% if category %}{{ category.name }}{% else %}Каталог товаров{% endif %}
+{% endblock %}
+
+{% block content %}
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">
         {% if category %}
             Категория: {{ category.name }}
         {% else %}
@@ -22,29 +14,58 @@
         {% endif %}
     </h1>
 
-    <nav>
-        <strong>Категории:</strong>
-        <a href="{% url 'products:products_list' %}">Все</a>
+    <!-- Категории -->
+    <nav class="flex flex-wrap items-center gap-2 mb-8">
+        <span class="text-sm font-medium text-gray-500 mr-1">Категории:</span>
+
+        <a href="{% url 'products:products_list' %}"
+           class="text-sm px-3 py-1.5 rounded-full transition-colors
+                  {% if not category %}bg-indigo-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+            Все
+        </a>
+
         {% for c in categories %}
-            | <a href="{{ c.get_absolute_url }}">{{ c.name }}</a>
+            <a href="{{ c.get_absolute_url }}"
+               class="text-sm px-3 py-1.5 rounded-full transition-colors
+                      {% if category == c %}bg-indigo-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                {{ c.name }}
+            </a>
         {% endfor %}
     </nav>
 
-    <hr>
-
+    <!-- Товары -->
     {% if products %}
-        <ul>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for product in products %}
-                <li>
-                    <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
-                    — {{ product.price }} ₽
-                    {% if not product.available %}(нет в наличии){% endif %}
-                </li>
+                <a href="{{ product.get_absolute_url }}"
+                   class="block bg-white rounded-xl shadow-md overflow-hidden
+                          hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+
+                    <div class="h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                                 class="h-full w-full object-cover">
+                        {% else %}
+                            <span class="text-gray-300 text-4xl">🖼</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="p-4">
+                        <h2 class="font-semibold text-gray-800 mb-1">{{ product.name }}</h2>
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg font-bold text-indigo-600">{{ product.price }} ₽</span>
+                            {% if not product.available %}
+                                <span class="text-xs font-medium text-red-500">нет в наличии</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
             {% endfor %}
-        </ul>
+        </div>
     {% else %}
-        <p>Товаров нет.</p>
+        <div class="text-center py-16 text-gray-500 text-lg">
+            Товаров нет.
+        </div>
     {% endif %}
 
-</body>
-</html>
+{% endblock %}

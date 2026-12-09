@@ -9,6 +9,8 @@ def login_user(request):
         form = AuthUserForm(request, data=request.POST)
         if form.is_valid():
             login(request, form.get_user())
+            ensure_db_cart(request.user)
+            merge_session_cart_to_user(request)
             return redirect('/')
     else:
         form = AuthUserForm(request)
@@ -22,6 +24,8 @@ def register_user(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
+            ensure_db_cart(user)
+            merge_session_cart_to_user(request)
 
             return redirect('/')
     else:
